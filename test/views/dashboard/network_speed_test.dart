@@ -3,12 +3,14 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/xun_theme.dart';
 import 'package:fl_clash/views/dashboard/widgets/traffic.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prism_ui/line_chart.dart' show LineChart;
+import 'package:prism_ui/prism_ui.dart' show Theme, ThemeData;
 
 import '../../helpers/core_mocks.dart';
 import '../../helpers/host_scaffold.dart';
@@ -104,6 +106,25 @@ void main() {
 
   Rect stroke(WidgetTester tester, int index) =>
       speedLine(tester, index).getBounds();
+
+  testWidgets(
+    'night traffic uses amber and cream independently of the action color',
+    (tester) async {
+      final dark = XunTheme.scheme(brightness: Brightness.dark);
+      await pumpCard(
+        tester,
+        Theme(
+          data: ThemeData(colorScheme: dark),
+          child: const NetworkSpeedCard(),
+        ),
+      );
+      final context = tester.element(charts().first);
+      expect(TrafficDirection.upload.colorOf(context), XunTheme.apricot);
+      expect(TrafficDirection.download.colorOf(context), XunTheme.cream);
+      expect(TrafficDirection.download.colorOf(context), isNot(dark.primary));
+      await teardownCard(tester);
+    },
+  );
 
   for (final mobile in [true, false]) {
     testWidgets(
@@ -441,7 +462,7 @@ void main() {
     await teardownCard(tester);
   });
 
-  testWidgets('a phone tile keeps its ratio and charts under its title', (
+  testWidgets('a phone tile keeps its ratio and charts below the totals', (
     tester,
   ) async {
     await pumpCard(tester, const NetworkSpeedCard());
@@ -454,10 +475,10 @@ void main() {
       final chart = tester.getRect(
         find.descendant(of: tile, matching: charts()),
       );
-      final title = tester.getRect(
-        find.descendant(of: tile, matching: find.text(label)),
+      final total = tester.getRect(
+        find.descendant(of: tile, matching: find.textContaining('Total')),
       );
-      expect(chart.top, greaterThanOrEqualTo(title.bottom));
+      expect(chart.top, greaterThanOrEqualTo(total.bottom));
       expect(chart.bottom, greaterThanOrEqualTo(rect.bottom));
     }
 

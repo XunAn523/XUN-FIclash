@@ -81,7 +81,7 @@ ColorScheme _cachedColorScheme(
   final key = (seedColor, brightness, style, pureBlack);
   final colorScheme =
       _colorSchemes.remove(key) ??
-      seededColorScheme(
+      XunTheme.scheme(
         seedColor: seedColor,
         brightness: brightness,
         style: style,

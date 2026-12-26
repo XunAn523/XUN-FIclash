@@ -25,10 +25,8 @@ class InitErrorApp extends StatelessWidget {
 
   ThemeData _theme(Brightness brightness) {
     return ThemeData(
-      colorScheme: seededColorScheme(
-        seedColor: const Color(defaultPrimaryColor),
-        brightness: brightness,
-      ),
+      colorScheme: XunTheme.scheme(brightness: brightness),
+      fontFamily: FontFamily.geist.value,
     );
   }
 
@@ -36,7 +34,7 @@ class InitErrorApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return PrismApp(
       debugShowCheckedModeBanner: false,
-      title: appName,
+      title: appDisplayName,
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
       localizationsDelegates: const [

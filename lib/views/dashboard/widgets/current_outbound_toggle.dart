@@ -4,7 +4,6 @@ import 'dart:ui' show clampDouble, lerpDouble;
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,8 +12,8 @@ import 'package:prism_ui/shapes/shapes.dart' hide Cubic;
 
 import 'card.dart';
 
-const outboundMorphDuration = Duration(milliseconds: 450);
-const _stateDuration = Duration(milliseconds: 150);
+const outboundMorphDuration = Duration(milliseconds: 220);
+const _stateDuration = Duration(milliseconds: 160);
 
 final _startMorph = Morph(MaterialShapes.circle, MaterialShapes.cookie9Sided);
 
@@ -241,9 +240,9 @@ class _MorphPainter extends CustomPainter {
       oldDelegate.ring != ring;
 }
 
-const _bloomSpan = Duration(milliseconds: 500);
-const _discDelay = Duration(milliseconds: 40);
-const _closeDuration = Duration(milliseconds: 420);
+const _bloomSpan = Duration(milliseconds: 200);
+const _discDelay = Duration(milliseconds: 20);
+const _closeDuration = Duration(milliseconds: 180);
 const _bloomCurve = Cubic(0.3, 1.25, 0.5, 1);
 
 final _bloomDuration = _bloomSpan + _discDelay;
@@ -278,11 +277,7 @@ class BloomStartToggle extends StatefulWidget {
 
 class _BloomStartToggleState extends State<BloomStartToggle>
     with SingleTickerProviderStateMixin {
-  static const _glyphShare = 0.26;
-
-  // The disc has grown past the glyph by here, so the glyph takes the color
-  // that reads on it.
-  static const _glyphOnDisc = 0.6;
+  static const _glyphShare = 0.34;
 
   late final _controller = AnimationController(
     vsync: this,
@@ -314,7 +309,6 @@ class _BloomStartToggleState extends State<BloomStartToggle>
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final card = DashboardColors.of(context).card;
     final primary = colorScheme.primary;
     final ink = colorScheme.onPrimary;
     final size = widget.size;
@@ -332,7 +326,7 @@ class _BloomStartToggleState extends State<BloomStartToggle>
               cookie: _layerAt(time),
               disc: disc,
               color: Color.alphaBlend(ink.withValues(alpha: overlay), primary),
-              discColor: card,
+              discColor: Color.alphaBlend(ink.withValues(alpha: 0.08), primary),
               ring: ring,
             ),
             child: SizedBox.square(
@@ -341,11 +335,7 @@ class _BloomStartToggleState extends State<BloomStartToggle>
                 child: GlyphIcon(
                   glyph,
                   size: size * _glyphShare,
-                  color: Color.lerp(
-                    ink,
-                    primary,
-                    clampDouble(disc / _glyphOnDisc, 0, 1),
-                  ),
+                  color: ink,
                   fill: 1,
                 ),
               ),
@@ -369,7 +359,7 @@ class _BloomPainter extends CustomPainter {
   static const cookieSize = 1.1;
   static const _discSize = 0.66;
 
-  static const _discShadow = Color(0x29000000);
+  static const _discShadow = Color(0x12000000);
   static const _discShadowOffset = Offset(0, 2);
   static const _discShadowSigma = 3.0;
 

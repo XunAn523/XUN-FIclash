@@ -97,6 +97,9 @@ flutter:
     - path: assets/images/tray/windows/
       platforms: [ windows ]
   fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist-Variable.ttf
     - family: JetBrainsMono
       fonts:
         - asset: assets/fonts/JetBrainsMono-Regular.ttf

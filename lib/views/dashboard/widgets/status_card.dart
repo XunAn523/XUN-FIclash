@@ -19,16 +19,16 @@ typedef _Button = ({double size, double slot, double end});
 
 _Button _buttonOf(StatusCardStyle style, DashboardDensity density) =>
     switch ((density, style)) {
-      (DashboardDensity.standard, _) => (size: 104, slot: 120, end: 22),
-      (DashboardDensity.compact, _) => (size: 84, slot: 100, end: 20),
+      (DashboardDensity.standard, _) => (size: 88, slot: 112, end: 28),
+      (DashboardDensity.compact, _) => (size: 76, slot: 94, end: 20),
       (DashboardDensity.mobile, StatusCardStyle.classic) => (
         size: 88,
         slot: 88,
         end: 16,
       ),
       (DashboardDensity.mobile, StatusCardStyle.bloom) => (
-        size: 100,
-        slot: 100,
+        size: 76,
+        slot: 88,
         end: 18,
       ),
     };

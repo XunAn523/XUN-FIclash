@@ -59,7 +59,7 @@ class Migration {
 
   /// One-off setting changes for upgrades, apart from [currentVersion], which
   /// backups carry and an older app refuses when it is newer than its own.
-  static const upgradeVersion = 9;
+  static const upgradeVersion = 10;
 
   static const Map<int, Config Function(Config config)> _upgrades = {
     1: _resetThemeColors,
@@ -71,6 +71,7 @@ class Migration {
     7: _adoptBloomStatusCard,
     8: _followIconColor,
     9: _dropSystemRed,
+    10: _adoptXunPalette,
   };
 
   Future<Config> run() async {
@@ -268,6 +269,28 @@ Config _dropSystemRed(Config config) {
         ...colors,
       ],
     ),
+  );
+}
+
+// Only a stock 0.9.7 palette follows the new default. Keep edited swatches.
+Config _adoptXunPalette(Config config) {
+  const previous = [
+    0xFFF44847,
+    0xFF007AFF,
+    0xFFCB30E0,
+    0xFFFF2D55,
+    0xFFFF8D28,
+    0xFFFFCC00,
+    0xFF34C759,
+    0xFF8E8E93,
+  ];
+  final theme = config.themeProps;
+  if (!intListEquality.equals(theme.primaryColors, previous)) return config;
+  return config.copyWith.themeProps(
+    primaryColor: theme.primaryColor == previous.first
+        ? defaultPrimaryColor
+        : theme.primaryColor,
+    primaryColors: defaultPrimaryColors,
   );
 }
 

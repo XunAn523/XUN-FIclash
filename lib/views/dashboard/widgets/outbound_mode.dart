@@ -48,7 +48,7 @@ void changeOutboundMode(WidgetRef ref, Mode mode) {
 class OutboundModeCard extends ConsumerWidget {
   const OutboundModeCard({super.key});
 
-  static const _outer = 26.0;
+  static const _outer = DashboardCorner.tab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -85,7 +85,7 @@ class OutboundModeCard extends ConsumerWidget {
                       first: index == 0,
                       last: index == Mode.values.length - 1,
                       outer: _outer,
-                      inner: 12,
+                      inner: AppCorner.sm,
                       background: tone,
                       semanticLabel: item.label,
                       onTap: () => changeOutboundMode(ref, item),

@@ -184,13 +184,23 @@ class _Sidebar extends ConsumerWidget {
       appSettingProvider.select((state) => state.sidebarExpanded),
     );
     final version = ref.watch(versionProvider);
-    return NavigationSidebar(
+    final expanded = canExpand && sidebarExpanded;
+    final controls = windowControlsOverSidebar(
+      isMacOS: system.isMacOS,
+      version: version,
+    );
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dark = scheme.brightness == Brightness.dark;
+    final navigation = NavigationSidebar(
       destinations: [
         for (final item in items)
           SidebarDestination(glyph: item.glyph, label: item.label.label),
       ],
       selectedIndex: currentIndex,
-      expanded: canExpand && sidebarExpanded,
+      selectedForegroundColor: dark ? scheme.primary : null,
+      selectedBackgroundColor: dark ? XunTheme.sidebarSelection : null,
+      expanded: expanded,
       onSelected: onSelected,
       onToggle: canExpand
           ? () {
@@ -202,9 +212,40 @@ class _Sidebar extends ConsumerWidget {
                   );
             }
           : null,
-      windowControls: windowControlsOverSidebar(
-        isMacOS: system.isMacOS,
-        version: version,
+      windowControls: controls,
+    );
+    final scale = MediaQuery.textScalerOf(context);
+    final size = AppTextStyle.subheadline.size;
+    return Theme(
+      data: theme.copyWith(
+        colorScheme: scheme.copyWith(
+          primary: dark ? scheme.primary : scheme.marker,
+          surfaceContainerHighest: dark
+              ? scheme.surfaceContainerHighest
+              : scheme.surfaceContainerLow,
+        ),
+      ),
+      child: Stack(
+        children: [
+          navigation,
+          if (expanded)
+            PositionedDirectional(
+              top: controls.height + MediaQuery.paddingOf(context).top + 4,
+              start: 56,
+              width: 144,
+              height: 40 + scale.scale(size) - size,
+              child: IgnorePointer(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    appDisplayName,
+                    style: AppTextStyle.headline.of(context, emphasized: true),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -270,7 +311,7 @@ class AppSidebarContainer extends ConsumerWidget {
     final currentIndex = navigationState.currentIndex;
     final backdropOpacity = ref.watch(windowBlurProvider);
     final page = SurfaceLevel.page.colorOf(context.colorScheme);
-    final chrome = context.colorScheme.chromeSurface;
+    final chrome = context.colorScheme.surfaceContainerLow;
     void onSelected(int index) {
       _handleToPage(ref, navigationItems[index].label);
     }

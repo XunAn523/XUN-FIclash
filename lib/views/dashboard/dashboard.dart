@@ -18,6 +18,7 @@ import 'slot_sheet.dart';
 import 'status_settings.dart';
 import 'style.dart';
 import 'widget_registry.dart';
+import 'widgets/card.dart';
 import 'widgets/widgets.dart';
 
 const _maxColumnWidth = 440.0;
@@ -219,8 +220,51 @@ class _DesktopDashboard extends ConsumerWidget {
   final bool editing;
   final VoidCallback onDone;
 
+  Widget _row(
+    BuildContext context,
+    double column,
+    List<(int, Widget)> cards, {
+    required bool joined,
+  }) {
+    final content = Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, (columns, card)) in cards.indexed) ...[
+          if (index > 0)
+            SizedBox(
+              width: gap,
+              child: joined
+                  ? Center(
+                      child: FractionallySizedBox(
+                        heightFactor: 0.6,
+                        child: Container(
+                          width: 1,
+                          color: context.colorScheme.outlineVariant,
+                        ),
+                      ),
+                    )
+                  : null,
+            ),
+          SizedBox(
+            width: column * columns + gap * (columns - 1),
+            child: RepaintBoundary(child: card),
+          ),
+        ],
+      ],
+    );
+    return joined
+        ? DashboardCard(
+            padding: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: DashboardBand(child: content),
+          )
+        : content;
+  }
+
   /// Of the fixed cards only the status card changes in an edit, so stays lit.
-  Widget _topRow(Widget Function(List<(int, Widget)> cards) row) => row([
+  Widget _topRow(
+    Widget Function(List<(int, Widget)> cards, {bool joined}) row,
+  ) => row([
     (2, AbsorbPointer(absorbing: editing, child: const StatusCard())),
     (
       2,
@@ -229,10 +273,19 @@ class _DesktopDashboard extends ConsumerWidget {
         child: row(const [
           (1, SpeedCard(direction: TrafficDirection.upload)),
           (1, SpeedCard(direction: TrafficDirection.download)),
-        ]),
+        ], joined: true),
       ),
     ),
   ]);
+
+  Widget _tables() => Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: gap,
+    children: const [
+      Expanded(flex: 3, child: RepaintBoundary(child: ConnectionsTableCard())),
+      Expanded(flex: 2, child: RepaintBoundary(child: ProxyGroupsCard())),
+    ],
+  );
 
   List<Widget> _replaceBadges(
     BuildContext context, {
@@ -306,18 +359,8 @@ class _DesktopDashboard extends ConsumerWidget {
           start: base.start + inset,
           end: base.end + inset,
         );
-        double span(int columns) => column * columns + gap * (columns - 1);
-        Widget row(List<(int, Widget)> cards) => Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: gap,
-          children: [
-            for (final (columns, card) in cards)
-              SizedBox(
-                width: span(columns),
-                child: RepaintBoundary(child: card),
-              ),
-          ],
-        );
+        Widget row(List<(int, Widget)> cards, {bool joined = false}) =>
+            _row(context, column, cards, joined: joined);
         Widget fixed(double height, Widget child) => _Dimmed(
           dimmed: editing,
           child: SizedBox(height: height, child: child),
@@ -352,7 +395,10 @@ class _DesktopDashboard extends ConsumerWidget {
                       SizedBox(height: heights.top, child: _topRow(row)),
                       fixed(
                         heights.control,
-                        row([(2, const OutboundModeBar()), ...switches]),
+                        row([
+                          (2, const OutboundModeBar()),
+                          ...switches,
+                        ], joined: true),
                       ),
                       SizedBox(
                         height: heights.middle,
@@ -366,27 +412,7 @@ class _DesktopDashboard extends ConsumerWidget {
                       ),
                       if (tablesFit)
                         Expanded(
-                          child: _Dimmed(
-                            dimmed: editing,
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              spacing: gap,
-                              children: const [
-                                Expanded(
-                                  flex: 3,
-                                  child: RepaintBoundary(
-                                    child: ConnectionsTableCard(),
-                                  ),
-                                ),
-                                Expanded(
-                                  flex: 2,
-                                  child: RepaintBoundary(
-                                    child: ProxyGroupsCard(),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          child: _Dimmed(dimmed: editing, child: _tables()),
                         )
                       else if (fills)
                         Expanded(

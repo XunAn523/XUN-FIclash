@@ -257,26 +257,30 @@ void main() {
         expect(await upgrade('standard', 2), LiquidGlassMode.standard);
       });
 
+      Future<ThemeProps> upgradePalette(
+        int from,
+        int? color,
+        List<int> colors,
+      ) async {
+        final configMap = _createConfigMap();
+        (configMap['themeProps']! as Map<String, Object?>)
+          ..['primaryColor'] = color
+          ..['primaryColors'] = colors;
+        final store = _FakeMigrationStore(
+          configMap: configMap,
+          version: Migration.currentVersion,
+          upgradeVersion: from,
+        );
+        return (await Migration(store: store).run()).themeProps;
+      }
+
       test('moves presets picked before to the current system colors, '
           'once', () async {
-        Future<ThemeProps> upgrade(int from) async {
-          final configMap = _createConfigMap();
-          (configMap['themeProps']! as Map<String, Object?>)
-            ..['primaryColor'] = 0xFFFF9500
-            ..['primaryColors'] = [
-              0xFF007AFF,
-              0xFFAF52DE,
-              0xFFCB30E0,
-              0xFFFF9500,
-              0xFF123456,
-            ];
-          final store = _FakeMigrationStore(
-            configMap: configMap,
-            version: Migration.currentVersion,
-            upgradeVersion: from,
-          );
-          return (await Migration(store: store).run()).themeProps;
-        }
+        Future<ThemeProps> upgrade(int from) => upgradePalette(
+          from,
+          0xFFFF9500,
+          const [0xFF007AFF, 0xFFAF52DE, 0xFFCB30E0, 0xFFFF9500, 0xFF123456],
+        );
 
         final moved = await upgrade(2);
         expect(moved.primaryColor, 0xFFFF8D28);
@@ -306,18 +310,7 @@ void main() {
           int from, {
           int? color = 0xFF007AFF,
           List<int> colors = formerColors,
-        }) async {
-          final configMap = _createConfigMap();
-          (configMap['themeProps']! as Map<String, Object?>)
-            ..['primaryColor'] = color
-            ..['primaryColors'] = colors;
-          final store = _FakeMigrationStore(
-            configMap: configMap,
-            version: Migration.currentVersion,
-            upgradeVersion: from,
-          );
-          return (await Migration(store: store).run()).themeProps;
-        }
+        }) => upgradePalette(from, color, colors);
 
         final followed = await upgrade(5);
         expect(followed.primaryColor, defaultPrimaryColor);
@@ -343,18 +336,11 @@ void main() {
 
       test('moves the vermilion default to the icon color once, and keeps '
           'every other color', () async {
-        Future<ThemeProps> upgrade(int from, int? color) async {
-          final configMap = _createConfigMap();
-          (configMap['themeProps']! as Map<String, Object?>)
-            ..['primaryColor'] = color
-            ..['primaryColors'] = [0xFFF04D13, 0xFF007AFF, 0xFF123456];
-          final store = _FakeMigrationStore(
-            configMap: configMap,
-            version: Migration.currentVersion,
-            upgradeVersion: from,
-          );
-          return (await Migration(store: store).run()).themeProps;
-        }
+        Future<ThemeProps> upgrade(int from, int? color) => upgradePalette(
+          from,
+          color,
+          const [0xFFF04D13, 0xFF007AFF, 0xFF123456],
+        );
 
         final followed = await upgrade(7, 0xFFF04D13);
         expect(followed.primaryColor, defaultPrimaryColor);
@@ -368,23 +354,31 @@ void main() {
         expect((await upgrade(8, 0xFFF04D13)).primaryColor, 0xFFF04D13);
       });
 
+      test(
+        'the stock red follows XUN while picked colors and edited palettes stay',
+        () async {
+          final stock = [0xFFF44847, ...defaultPrimaryColors.skip(1)];
+          Future<ThemeProps> upgrade(int? picked, List<int> colors) =>
+              upgradePalette(9, picked, colors);
+
+          final followed = await upgrade(stock.first, stock);
+          expect(followed.primaryColor, defaultPrimaryColor);
+          expect(followed.primaryColors, defaultPrimaryColors);
+          expect((await upgrade(stock[1], stock)).primaryColor, stock[1]);
+          expect((await upgrade(null, stock)).primaryColor, isNull);
+          final edited = [...stock, 0xFF123456];
+          final kept = await upgrade(stock.first, edited);
+          expect(kept.primaryColors, edited);
+          expect(kept.primaryColor, stock.first);
+        },
+      );
+
       group('the dropped system red', () {
         Future<ThemeProps> upgrade(
           int color,
           List<int> colors, {
           int from = 8,
-        }) async {
-          final configMap = _createConfigMap();
-          (configMap['themeProps']! as Map<String, Object?>)
-            ..['primaryColor'] = color
-            ..['primaryColors'] = colors;
-          final store = _FakeMigrationStore(
-            configMap: configMap,
-            version: Migration.currentVersion,
-            upgradeVersion: from,
-          );
-          return (await Migration(store: store).run()).themeProps;
-        }
+        }) => upgradePalette(from, color, colors);
 
         test('leaves the presets', () async {
           final theme = await upgrade(0xFF007AFF, const [

@@ -4,13 +4,15 @@ import 'package:fl_clash/common/constant.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
-String _read(String path) => File(path).readAsStringSync();
+String _read(String path) =>
+    File(path).readAsStringSync().replaceAll('\r\n', '\n');
 
 YamlMap _yaml(String path) => loadYaml(_read(path)) as YamlMap;
 
 void main() {
   test('the app keeps its name', () {
     expect(appName, 'FlClash');
+    expect(appDisplayName, 'FlClash XUN');
     final installer = _yaml('windows/packaging/exe/make_config.yaml');
     expect(
       installer['display_name'],
@@ -29,7 +31,7 @@ void main() {
       contains('PRODUCT_BUNDLE_IDENTIFIER = $packageName\n'),
     );
     expect(
-      'INFOPLIST_KEY_CFBundleDisplayName = $appName;'
+      'INFOPLIST_KEY_CFBundleDisplayName = "$appDisplayName";'
           .allMatches(_read('macos/Runner.xcodeproj/project.pbxproj'))
           .length,
       3,
@@ -51,13 +53,13 @@ void main() {
       contains('set(BINARY_NAME "$binary")'),
     );
     final runner = _read('windows/runner/Runner.rc');
-    expect(runner, contains('"FileDescription", "$appName"'));
+    expect(runner, contains('"FileDescription", "$appDisplayName"'));
     expect(runner, contains('"ProductName", "$productDirectory"'));
     expect(runner, contains('"OriginalFilename", "$binary.exe"'));
     expect(runner, contains('"InternalName", "clash"'));
     expect(
       _read('windows/runner/main.cpp'),
-      contains('window.Create(L"$appName"'),
+      contains('window.Create(L"$appDisplayName"'),
     );
 
     final installer = _yaml('windows/packaging/exe/make_config.yaml');
@@ -85,7 +87,9 @@ void main() {
       contains('set(APPLICATION_ID "$packageName")'),
     );
     expect(
-      '"$appName"'.allMatches(_read('linux/runner/my_application.cc')).length,
+      '"$appDisplayName"'
+          .allMatches(_read('linux/runner/my_application.cc'))
+          .length,
       2,
     );
     for (final format in ['deb', 'rpm', 'appimage']) {
@@ -106,7 +110,7 @@ void main() {
   test('Android installs and labels the launcher as the app', () {
     expect(
       _read('android/common/src/main/res/values/strings.xml'),
-      contains('<string name="app_name">$appName</string>'),
+      contains('<string name="app_name">$appDisplayName</string>'),
     );
     expect(
       _read('android/app/build.gradle.kts'),

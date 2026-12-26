@@ -128,10 +128,29 @@ void main() {
       r'<color name="shortcut_background">#([0-9A-F]{6})</color>',
     ).firstMatch(_resource('values/colors'))![1]!;
     expect(int.parse('FF$color', radix: 16), defaultPrimaryColor);
+    expect(
+      _resource('values-night/colors'),
+      contains('<color name="shortcut_background">#E8B581</color>'),
+    );
+    expect(
+      _resource('values-night/colors'),
+      contains('<color name="shortcut_foreground">#42291C</color>'),
+    );
+    expect(
+      _resource('values/colors'),
+      contains('<color name="shortcut_foreground">#FFFFFF</color>'),
+    );
     for (final action in ['start', 'stop', 'toggle']) {
-      final circle = RegExp(
-        r'<path\b[^>]*>',
-      ).firstMatch(_resource('drawable/ic_shortcut_$action'))![0]!;
+      final vector = _resource('drawable/ic_shortcut_$action');
+      expect(
+        vector,
+        contains('android:fillColor="@color/shortcut_foreground"'),
+      );
+      expect(
+        vector,
+        contains('android:strokeColor="@color/shortcut_foreground"'),
+      );
+      final circle = RegExp(r'<path\b[^>]*>').firstMatch(vector)![0]!;
       expect(
         _androidAttribute(circle, 'path', 'fillColor'),
         '@color/shortcut_background',

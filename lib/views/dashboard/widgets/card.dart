@@ -25,6 +25,14 @@ double dashboardCardRadius(DashboardDensity density) => density.isDesktop
     ? DashboardCorner.desktopCard
     : DashboardCorner.mobileCard;
 
+/// Desktop controls and paired speed charts share one card and one shadow.
+class DashboardBand extends InheritedWidget {
+  const DashboardBand({super.key, required super.child});
+
+  @override
+  bool updateShouldNotify(DashboardBand oldWidget) => false;
+}
+
 class DashboardCard extends StatelessWidget {
   const DashboardCard({
     super.key,
@@ -59,6 +67,15 @@ class DashboardCard extends StatelessWidget {
       ),
     );
     final onTap = this.onTap;
+    if (onTap == null &&
+        side == BorderSide.none &&
+        context.dependOnInheritedWidgetOfExactType<DashboardBand>() != null) {
+      return Semantics(
+        container: true,
+        label: semanticLabel,
+        child: clipBehavior == Clip.none ? content : ClipRect(child: content),
+      );
+    }
     final color = DashboardColors.of(context).card;
     final card = Container(
       clipBehavior: clipBehavior,
@@ -392,7 +409,7 @@ class DashboardChip extends StatelessWidget {
           if (dot)
             DecoratedBox(
               decoration: ShapeDecoration(
-                color: foreground,
+                color: tone == DashboardChipTone.ok ? colors.ok : foreground,
                 shape: AppShape.circle,
               ),
               child: const SizedBox.square(dimension: 6),

@@ -191,7 +191,7 @@ void main() {
             )
             .first,
       );
-      expect(sidebarSurface.color, colorScheme.chromeSurface);
+      expect(sidebarSurface.color, colorScheme.surfaceContainerLow);
       expect(sidebarSurface.color, isNot(sidebarContainer.color));
       expect(
         (sidebarSurface.shape! as BorderDirectional).end,
