@@ -51,6 +51,8 @@ class NavigationSidebar extends StatefulWidget {
     required this.onSelected,
     this.onToggle,
     this.windowControls = Size.zero,
+    this.selectedForegroundColor,
+    this.selectedBackgroundColor,
   });
 
   final List<SidebarDestination> destinations;
@@ -59,6 +61,8 @@ class NavigationSidebar extends StatefulWidget {
   final ValueChanged<int> onSelected;
   final VoidCallback? onToggle;
   final Size windowControls;
+  final Color? selectedForegroundColor;
+  final Color? selectedBackgroundColor;
 
   @override
   State<NavigationSidebar> createState() => _NavigationSidebarState();
@@ -117,6 +121,7 @@ class _NavigationSidebarState extends State<NavigationSidebar>
   @override
   Widget build(BuildContext context) {
     final safePadding = MediaQuery.paddingOf(context);
+    final colors = _SidebarColors(context.colorScheme, widget);
     return OverlayPortal.overlayChildLayoutBuilder(
       controller: _overlayController,
       overlayChildBuilder: (context, info) {
@@ -131,6 +136,7 @@ class _NavigationSidebarState extends State<NavigationSidebar>
           builder: (progress) => Padding(
             padding: safePadding,
             child: _SidebarPane(
+              colors: colors,
               progress: progress,
               windowControls: widget.windowControls,
               expanded: true,
@@ -151,6 +157,7 @@ class _NavigationSidebarState extends State<NavigationSidebar>
           duration: _expandDuration,
           curve: Easing.standard,
           builder: (context, progress, _) => _SidebarPane(
+            colors: colors,
             progress: progress,
             windowControls: widget.windowControls,
             expanded: widget.expanded,
@@ -234,8 +241,11 @@ class _SidebarOverlay extends StatelessWidget {
 }
 
 class _SidebarColors {
-  _SidebarColors(ColorScheme scheme)
-    : selectedFill = scheme.onSurface.withValues(alpha: 0.08),
+  _SidebarColors(ColorScheme scheme, NavigationSidebar sidebar)
+    : selectedFill =
+          sidebar.selectedBackgroundColor ??
+          scheme.onSurface.withValues(alpha: 0.08),
+      selectedForeground = sidebar.selectedForegroundColor,
       label = scheme.onSurface,
       icon = scheme.onSurfaceVariant,
       indicator = scheme.primary,
@@ -247,6 +257,7 @@ class _SidebarColors {
       });
 
   final Color selectedFill;
+  final Color? selectedForeground;
   final Color label;
   final Color icon;
   final Color indicator;
@@ -255,6 +266,7 @@ class _SidebarColors {
 
 class _SidebarPane extends StatelessWidget {
   const _SidebarPane({
+    required this.colors,
     required this.progress,
     required this.windowControls,
     required this.expanded,
@@ -264,6 +276,7 @@ class _SidebarPane extends StatelessWidget {
     required this.onToggle,
   });
 
+  final _SidebarColors colors;
   final double progress;
   final Size windowControls;
   final bool expanded;
@@ -274,7 +287,6 @@ class _SidebarPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = _SidebarColors(context.colorScheme);
     final fontSize = AppTextStyle.subheadline.size;
     final labelOpacity = ((progress - 0.4) / 0.6).clamp(0.0, 1.0);
     final compactWidth = math.max(_compactWidth, windowControls.width);
@@ -287,6 +299,7 @@ class _SidebarPane extends StatelessWidget {
     final labelStyle = AppTextStyle.subheadline
         .of(context)
         .copyWith(color: colors.label);
+    final selectedStyle = labelStyle.copyWith(color: colors.selectedForeground);
     final labelWidth = rowWidth - iconInset - _iconSize - _labelGap * 2;
     String rowTooltip(String label) =>
         expanded &&
@@ -341,7 +354,9 @@ class _SidebarPane extends StatelessWidget {
                               selected: index == selectedIndex,
                               width: rowWidth,
                               iconInset: iconInset,
-                              style: labelStyle,
+                              style: index == selectedIndex
+                                  ? selectedStyle
+                                  : labelStyle,
                               labelOpacity: labelOpacity,
                             ),
                           ),
@@ -411,7 +426,12 @@ class _SidebarButton extends StatelessWidget {
               message: tooltip,
               excludeFromSemantics: !tooltipIsLabel,
               child: IconTheme.merge(
-                data: IconThemeData(size: _iconSize, color: colors.icon),
+                data: IconThemeData(
+                  size: _iconSize,
+                  color: selected == true
+                      ? colors.selectedForeground ?? colors.icon
+                      : colors.icon,
+                ),
                 child: SizedBox(height: height, child: child),
               ),
             ),

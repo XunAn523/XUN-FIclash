@@ -31,6 +31,8 @@ double _fillOf(WidgetTester tester, Glyph glyph) {
 
 Widget _sidebar({
   List<SidebarDestination> destinations = _destinations,
+  Color? selectedForegroundColor,
+  Color? selectedBackgroundColor,
   int selectedIndex = 0,
   bool expanded = true,
   ValueChanged<int>? onSelected,
@@ -49,6 +51,8 @@ Widget _sidebar({
                 data: MediaQuery.of(context).copyWith(padding: safePadding),
                 child: NavigationSidebar(
                   destinations: destinations,
+                  selectedForegroundColor: selectedForegroundColor,
+                  selectedBackgroundColor: selectedBackgroundColor,
                   selectedIndex: selectedIndex,
                   expanded: expanded,
                   onSelected: onSelected ?? (_) {},
@@ -103,6 +107,35 @@ Finder _rowTooltip(String message) => find.byWidgetPredicate(
 );
 
 void main() {
+  testWidgets('selection colors only follow the active destination', (
+    tester,
+  ) async {
+    const foreground = Color(0xFFF0BB84);
+    const background = Color(0x50935B35);
+    for (final selected in [0, 1]) {
+      await tester.pumpWidget(
+        _sidebar(
+          selectedIndex: selected,
+          selectedForegroundColor: foreground,
+          selectedBackgroundColor: background,
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final (index, destination) in _destinations.indexed) {
+        final label = find.text(destination.label);
+        final text = tester.widget<Text>(label);
+        final icon = IconTheme.of(tester.element(_glyph(destination.glyph)));
+        final row = tester.widget<PressRegion>(
+          find.ancestor(of: label, matching: find.byType(PressRegion)).first,
+        );
+        final ink = index == selected ? equals(foreground) : isNot(foreground);
+        expect(text.style?.color, ink);
+        expect(icon.color, ink);
+        expect(row.fill, index == selected ? background : null);
+      }
+    }
+  });
+
   testWidgets('the selected row carries a centered indicator', (tester) async {
     await tester.pumpWidget(_sidebar(selectedIndex: 1));
 
