@@ -53,6 +53,7 @@ class NavigationSidebar extends StatefulWidget {
     this.windowControls = Size.zero,
     this.selectedForegroundColor,
     this.selectedBackgroundColor,
+    this.footer,
   });
 
   final List<SidebarDestination> destinations;
@@ -63,6 +64,7 @@ class NavigationSidebar extends StatefulWidget {
   final Size windowControls;
   final Color? selectedForegroundColor;
   final Color? selectedBackgroundColor;
+  final Widget? footer;
 
   @override
   State<NavigationSidebar> createState() => _NavigationSidebarState();
@@ -141,6 +143,7 @@ class _NavigationSidebarState extends State<NavigationSidebar>
               windowControls: widget.windowControls,
               expanded: true,
               destinations: widget.destinations,
+              footer: widget.footer,
               selectedIndex: widget.selectedIndex,
               onSelected: (index) {
                 widget.onSelected(index);
@@ -162,6 +165,7 @@ class _NavigationSidebarState extends State<NavigationSidebar>
             windowControls: widget.windowControls,
             expanded: widget.expanded,
             destinations: widget.destinations,
+            footer: widget.footer,
             selectedIndex: widget.selectedIndex,
             onSelected: widget.onSelected,
             onToggle: _handleToggle,
@@ -271,6 +275,7 @@ class _SidebarPane extends StatelessWidget {
     required this.windowControls,
     required this.expanded,
     required this.destinations,
+    required this.footer,
     required this.selectedIndex,
     required this.onSelected,
     required this.onToggle,
@@ -281,6 +286,7 @@ class _SidebarPane extends StatelessWidget {
   final Size windowControls;
   final bool expanded;
   final List<SidebarDestination> destinations;
+  final Widget? footer;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final VoidCallback onToggle;
@@ -374,6 +380,7 @@ class _SidebarPane extends StatelessWidget {
               ),
             ),
           ),
+          ?footer,
           const SizedBox(height: _verticalInset),
         ],
       ),

@@ -33,6 +33,7 @@ Widget _sidebar({
   List<SidebarDestination> destinations = _destinations,
   Color? selectedForegroundColor,
   Color? selectedBackgroundColor,
+  Widget? footer,
   int selectedIndex = 0,
   bool expanded = true,
   ValueChanged<int>? onSelected,
@@ -53,6 +54,7 @@ Widget _sidebar({
                   destinations: destinations,
                   selectedForegroundColor: selectedForegroundColor,
                   selectedBackgroundColor: selectedBackgroundColor,
+                  footer: footer,
                   selectedIndex: selectedIndex,
                   expanded: expanded,
                   onSelected: onSelected ?? (_) {},
@@ -107,6 +109,40 @@ Finder _rowTooltip(String message) => find.byWidgetPredicate(
 );
 
 void main() {
+  testWidgets('the footer stays accessible below scrolling destinations', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      _sidebar(
+        destinations: List.generate(
+          18,
+          (index) =>
+              SidebarDestination(glyph: Glyphs.pin, label: 'Item $index'),
+        ),
+        expanded: false,
+        footer: IconButton(
+          tooltip: 'Footer',
+          icon: const GlyphIcon(Glyphs.search),
+          onPressed: () => taps++,
+        ),
+      ),
+    );
+    final footer = find.byTooltip('Footer');
+    final position = tester.getCenter(footer);
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -320),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(footer), position);
+    await tester.tap(footer);
+    await tester.tap(find.byTooltip('Expand'));
+    await tester.pumpAndSettle();
+    await tester.tap(footer.hitTestable());
+    expect(taps, 2);
+  });
+
   testWidgets('selection colors only follow the active destination', (
     tester,
   ) async {
