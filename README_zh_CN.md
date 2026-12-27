@@ -1,15 +1,16 @@
-# FlClash XUN 0.9.7.2
+# FlClash XUN 0.9.7.3
 
-[下载 Windows x64 安装包](https://github.com/XunAn523/XUN-FIclash/releases/download/xun-v0.9.7.2/FlClash-XUN-0.9.7.2-Windows-x64-Setup.exe) · [SHA-256 校验文件](https://github.com/XunAn523/XUN-FIclash/releases/download/xun-v0.9.7.2/FlClash-XUN-0.9.7.2-Windows-x64-Setup.exe.sha256) · [版本说明](https://github.com/XunAn523/XUN-FIclash/releases/tag/xun-v0.9.7.2)
+[下载 Windows x64 安装包](https://github.com/XunAn523/XUN-FIclash/releases/download/xun-v0.9.7.3/FlClash-XUN-0.9.7.3-Windows-x64-Setup.exe) · [SHA-256 校验文件](https://github.com/XunAn523/XUN-FIclash/releases/download/xun-v0.9.7.3/FlClash-XUN-0.9.7.3-Windows-x64-Setup.exe.sha256) · [版本说明](https://github.com/XunAn523/XUN-FIclash/releases/tag/xun-v0.9.7.3)
 
 ## 本版优化
 
-基于 [FlClash 0.9.7](https://github.com/concord-net/FlClash/tree/3bd22c49e67c1ae805a6278d102bd317435ad844)，仅调整默认主题的配色。
+基于 [FlClash 0.9.7](https://github.com/concord-net/FlClash/tree/3bd22c49e67c1ae805a6278d102bd317435ad844)，保留暖色主题，并在桌面侧栏左下角加入圆形主题切换按钮。
 
+- **快速切换主题**　点击太阳切换到浅色模式，点击月亮切换到深色模式。侧栏展开或收起时都能使用，选择会自动保存。
 - **浅色模式**使用暖白底色、深棕文字和暖栗棕主色。
 - **深色模式**使用暖炭灰底色、柔和米白文字和浅焦糖主色。
 
-相较于 XUN 0.9.7.1，本版移除了侧栏的快捷切换按钮，恢复原版的字体、布局、控件形状、动画和开发版角标显示规则。主题切换仍在原版设置中。代理内核、网络处理和数据库迁移沿用原版逻辑。
+除配色和主题按钮外，字体、布局、控件样式及动画沿用原版设计。代理内核、网络处理和数据库迁移与原版一致。
 
 Windows x64 安装包沿用 XUN 独立的安装标识和数据目录。安装包未经代码签名，可用上方的 SHA-256 文件校验。
 
@@ -19,7 +20,7 @@ Windows x64 安装包沿用 XUN 独立的安装标识和数据目录。安装包
 
 > **原项目 GitHub** · [concord-net/FlClash](https://github.com/concord-net/FlClash) · [查看本版所依据的 README 原文](https://github.com/concord-net/FlClash/blob/3bd22c49e67c1ae805a6278d102bd317435ad844/README_zh_CN.md)
 >
-> 以下为原开源项目的 README 原文，供参考。文中的截图、支持平台和下载入口均对应原项目。[下载 FlClash XUN 安装包](https://github.com/XunAn523/XUN-FIclash/releases/download/xun-v0.9.7.2/FlClash-XUN-0.9.7.2-Windows-x64-Setup.exe)。
+> 以下为原开源项目的 README 原文，供参考。文中的截图、支持平台和下载入口均对应原项目。[下载 FlClash XUN 安装包](https://github.com/XunAn523/XUN-FIclash/releases/download/xun-v0.9.7.3/FlClash-XUN-0.9.7.3-Windows-x64-Setup.exe)。
 
 <div align="center">
 

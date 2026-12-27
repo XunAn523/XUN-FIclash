@@ -401,6 +401,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dark => '深色';
 
   @override
+  String get switchToLightMode => '切换到浅色模式';
+
+  @override
+  String get switchToDarkMode => '切换到深色模式';
+
+  @override
   String get importFromLink => '从链接导入';
 
   @override

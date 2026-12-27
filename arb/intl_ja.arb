@@ -127,6 +127,8 @@
   "auto": "自動",
   "light": "ライト",
   "dark": "ダーク",
+  "switchToLightMode": "ライトモードに切り替える",
+  "switchToDarkMode": "ダークモードに切り替える",
   "importFromLink": "リンクからインポート",
   "sendFromPhone": "スマートフォンから送信",
   "sendFromPhoneTip": "スマートフォンのカメラでコードをスキャンし、開いたページにリンクを貼り付けてください。両方のデバイスを同じネットワークに接続する必要があります。",

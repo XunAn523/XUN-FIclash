@@ -127,6 +127,8 @@
   "auto": "Automático",
   "light": "Claro",
   "dark": "Oscuro",
+  "switchToLightMode": "Cambiar al modo claro",
+  "switchToDarkMode": "Cambiar al modo oscuro",
   "importFromLink": "Importar desde enlace",
   "sendFromPhone": "Enviar desde el teléfono",
   "sendFromPhoneTip": "Escanea el código con la cámara del teléfono y pega el enlace en la página que se abre. Ambos dispositivos deben estar en la misma red.",

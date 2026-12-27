@@ -7,6 +7,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/widgets/icon.dart';
 import 'package:flutter/foundation.dart';
@@ -184,7 +185,7 @@ class _Sidebar extends ConsumerWidget {
       appSettingProvider.select((state) => state.sidebarExpanded),
     );
     final version = ref.watch(versionProvider);
-    return NavigationSidebar(
+    final navigation = NavigationSidebar(
       destinations: [
         for (final item in items)
           SidebarDestination(glyph: item.glyph, label: item.label.label),
@@ -205,6 +206,55 @@ class _Sidebar extends ConsumerWidget {
       windowControls: windowControlsOverSidebar(
         isMacOS: system.isMacOS,
         version: version,
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeBottom: true,
+            child: navigation,
+          ),
+        ),
+        const SafeArea(
+          top: false,
+          minimum: EdgeInsets.only(bottom: 4),
+          child: _SidebarThemeButton(),
+        ),
+      ],
+    );
+  }
+}
+
+class _SidebarThemeButton extends ConsumerWidget {
+  const _SidebarThemeButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dark = ref.watch(currentBrightnessProvider) == Brightness.dark;
+    final labels = context.appLocalizations;
+    final accent = context.colorScheme.primary;
+    return SizedBox.square(
+      dimension: 48,
+      child: Center(
+        child: IconButton(
+          tooltip: dark ? labels.switchToLightMode : labels.switchToDarkMode,
+          icon: GlyphIcon(dark ? AppGlyphs.sun : AppGlyphs.moon, fill: 1),
+          iconSize: 22,
+          style: ButtonStyle.from(
+            shape: AppShape.circle,
+            foregroundColor: accent,
+            backgroundColor: accent.withValues(alpha: dark ? 0.16 : 0.11),
+          ),
+          onPressed: () {
+            final mode = dark ? ThemeMode.light : ThemeMode.dark;
+            ref
+                .read(themeSettingProvider.notifier)
+                .update((state) => state.copyWith(themeMode: mode));
+          },
+        ),
       ),
     );
   }

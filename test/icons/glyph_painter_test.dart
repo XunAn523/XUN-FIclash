@@ -103,6 +103,7 @@ final _glyphs = {
   'customize': AppGlyphs.customize,
   'layers': AppGlyphs.layers,
   'nodeGroup': AppGlyphs.nodeGroup,
+  'moon': AppGlyphs.moon,
   'sun': AppGlyphs.sun,
   'pureBlack': AppGlyphs.pureBlack,
   'palette': AppGlyphs.palette,
