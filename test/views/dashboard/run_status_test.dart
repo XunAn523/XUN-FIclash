@@ -422,7 +422,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byTooltip('Stop'), findsOneWidget);
       expect((bloom(tester).cookie, bloom(tester).disc), (1.0, 1.0));
-      expect(glyphColor(tester, AppGlyphs.power), colorScheme.onPrimary);
+      expect(glyphColor(tester, AppGlyphs.power), colorScheme.primary);
 
       await tester.tap(startButton());
       expect(action.requests, [true, false]);

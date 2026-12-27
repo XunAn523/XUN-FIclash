@@ -30,8 +30,11 @@ class DashboardColors {
       tone2: SurfaceLevel.inset.colorOf(colorScheme),
       track: colorScheme.surfaceContainerHighest,
       thumb: colorScheme.outline,
-      series2: colorScheme.marker,
-      ok: colorScheme.linkStatus,
+      series2: Color.alphaBlend(
+        colorScheme.primary.withValues(alpha: 0.45),
+        card,
+      ),
+      ok: colorScheme.success,
       okFill: colorScheme.successFill,
       onOkFill: colorScheme.onSuccessFill,
       warn: colorScheme.warning,
@@ -87,9 +90,13 @@ abstract final class DashboardShadows {
   static double _blur(double cssBlur) =>
       cssBlur <= 1 ? 0 : (cssBlur / 2 - 0.5) / 0.57735;
 
-  static final _e1Light = [_shadow(0x09, 1, 3), _shadow(0x0C, 4, 14, -3)];
+  static final _e1Light = [
+    _shadow(0x0D, 0.5, 1),
+    _shadow(0x0A, 2, 6),
+    _shadow(0x17, 12, 32, -6),
+  ];
 
-  static final _e1Dark = [_shadow(0x38, 1, 2), _shadow(0x30, 6, 16, -4)];
+  static final _e1Dark = [_shadow(0x80, 1, 2), _shadow(0x8C, 10, 28, -6)];
 
   static final _e2Light = [
     _shadow(0x0F, 1, 3),
@@ -104,12 +111,14 @@ abstract final class DashboardShadows {
   static final _markDark = [_shadow(0x36, 1, 2), _shadow(0x5C, 4, 10)];
 }
 
+/// Off the [AppCorner] scale: a dashboard card is taller than any other
+/// surface in the app and keeps a larger corner than a sheet.
 abstract final class DashboardCorner {
-  static const desktopCard = AppCorner.lg;
-  static const mobileCard = AppCorner.lg;
-  static const block = 12.0;
-  static const mobileBlock = AppCorner.md;
-  static const tab = 12.0;
+  static const desktopCard = 32.0;
+  static const mobileCard = 34.0;
+  static const block = 20.0;
+  static const mobileBlock = 22.0;
+  static const tab = 16.0;
   static const tableHeader = 12.0;
   static const badge = 14.0;
 }
@@ -155,8 +164,7 @@ abstract final class DashboardText {
   }) => style
       .of(context, emphasized: true)
       .toTabular
-      .toJetBrainsMono
-      .copyWith(color: color, letterSpacing: -0.045 * style.size);
+      .copyWith(color: color, letterSpacing: -0.02 * style.size);
 
   static TextStyle unit(
     BuildContext context, [

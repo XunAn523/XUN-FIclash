@@ -61,6 +61,7 @@ void main() {
           reason: path,
         );
       }
+      const exe = '$appHelperService.exe';
       // Each fragment ends where the name does, so a longer name fails too.
       for (final MapEntry(key: path, value: fragments) in {
         'windows/CMakeLists.txt': [
@@ -71,6 +72,10 @@ void main() {
           '\${CORE_ARTIFACTS_DIR}/$current\\"',
           'set(core_manifest_file \\"\\\${core_set_dir}/$manifest\\")',
         ],
+        'windows/packaging/exe/inno_setup.iss': [
+          '-Name FlClash,$coreFileName,$appHelperService -ErrorAction',
+          "ExpandConstant('{app}\\\\$exe')",
+        ],
       }.entries) {
         final script = File(path).readAsStringSync();
         for (final fragment in fragments) {
@@ -79,21 +84,11 @@ void main() {
       }
     });
 
-    test('the XUN installer leaves other installations running', () {
-      final script = File(
-        'windows/packaging/exe/inno_setup.iss',
-      ).readAsStringSync();
-      expect(script, contains('CloseApplications=yes'));
-      expect(script, isNot(contains('Stop-Process')));
-      expect(script, isNot(contains('$appHelperService.exe')));
-      expect(script, isNot(contains('--clear-stale-proxy')));
-    });
-
     test('Xcode stages the set the hook publishes and copies what it '
         'staged', () {
       final project = File(
         'macos/Runner.xcodeproj/project.pbxproj',
-      ).readAsStringSync().replaceAll('\r\n', '\n');
+      ).readAsStringSync();
       String phase(String name) => RegExp(
         '/\\* $name \\*/ = \\{\\n(.*?)\\n\\t\\t\\};',
         dotAll: true,

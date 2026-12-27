@@ -215,11 +215,9 @@ class ProxyCard extends ConsumerWidget {
                   children: [
                     Expanded(child: proxyNameText),
                     if (pinned)
-                      XunMarkerTheme(
-                        child: SelectionBadge(glyph: Glyphs.pin, tonal: !inUse),
-                      )
+                      SelectionBadge(glyph: Glyphs.pin, tonal: !inUse)
                     else if (inUse)
-                      const XunMarkerTheme(child: SelectionBadge()),
+                      const SelectionBadge(),
                   ],
                 ),
                 const SizedBox(height: 8),

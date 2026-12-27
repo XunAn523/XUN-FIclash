@@ -1719,7 +1719,7 @@ rewritten; each owner reads the flag where it would otherwise act:
 - Trust store: `MitmTrustState` neither installs a CA nor removes the one a new CA replaces, and the HTTPS
   decryption page offers no install row, so no CA reaches or leaves the keychain, the Windows root store, the Linux
   anchors and NSS databases, or Android's installer; the read-only trust check and the export still work.
-- `AppEnvManager` hides corner banners in Developer builds. `TrayState.developerBuild` gives
+- Presentation: `AppEnvManager` shows a `DEVELOPER` banner ahead of the channel banner, and `TrayState.developerBuild` gives
   the tray the `status_4` bug icon and a tooltip of `developerAppTitle` over `developerNoSystemChanges`; the menu and the macOS traffic title are the normal ones.
 
 A new host integration, anything that changes the OS's routes, proxy, DNS, login items, privileges or VPN state, or

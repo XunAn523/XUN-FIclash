@@ -127,8 +127,6 @@
   "auto": "Auto",
   "light": "Light",
   "dark": "Dark",
-  "switchToLightMode": "Switch to light mode",
-  "switchToDarkMode": "Switch to dark mode",
   "importFromLink": "Import from link",
   "sendFromPhone": "Send from phone",
   "sendFromPhoneTip": "Scan the code with your phone's camera and paste the link on the page that opens. Both devices need to be on the same network.",

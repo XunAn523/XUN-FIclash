@@ -873,18 +873,6 @@ abstract class AppLocalizations {
   /// **'Dark'**
   String get dark;
 
-  /// No description provided for @switchToLightMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch to light mode'**
-  String get switchToLightMode;
-
-  /// No description provided for @switchToDarkMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch to dark mode'**
-  String get switchToDarkMode;
-
   /// No description provided for @importFromLink.
   ///
   /// In en, this message translates to:

@@ -18,9 +18,9 @@ final _appThemes = <Brightness, ({Object inputs, ThemeData theme})>{};
 
 ThemeData watchAppTheme(WidgetRef ref, Brightness brightness) {
   final locale = ref.watch(appSettingProvider.select((state) => state.locale));
-  final fontFamily =
-      ref.watch(themeSettingProvider.select((state) => state.fontFamily)) ??
-      FontFamily.geist.value;
+  final fontFamily = ref.watch(
+    themeSettingProvider.select((state) => state.fontFamily),
+  );
   final colorScheme = ref.watch(genColorSchemeProvider(brightness));
   final locales = [
     ?getLocaleForString(locale),
@@ -127,12 +127,9 @@ class AppViewScope extends ConsumerWidget {
         version: ref.watch(versionProvider),
         isMobileView: isMobile,
       ),
-      child: ButtonTheme.merge(
-        data: XunTheme.buttons(context.colorScheme.brightness),
-        child: ListLeadingStyle(
-          toneOf: filledPrefixIcons ? glyphToneOf : null,
-          child: child,
-        ),
+      child: ListLeadingStyle(
+        toneOf: filledPrefixIcons ? glyphToneOf : null,
+        child: child,
       ),
     );
   }

@@ -402,12 +402,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dark => 'ダーク';
 
   @override
-  String get switchToLightMode => 'ライトモードに切り替える';
-
-  @override
-  String get switchToDarkMode => 'ダークモードに切り替える';
-
-  @override
   String get importFromLink => 'リンクからインポート';
 
   @override

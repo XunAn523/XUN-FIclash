@@ -408,12 +408,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dark => 'Тёмная';
 
   @override
-  String get switchToLightMode => 'Включить светлую тему';
-
-  @override
-  String get switchToDarkMode => 'Включить тёмную тему';
-
-  @override
   String get importFromLink => 'Импорт по ссылке';
 
   @override

@@ -1,9 +1,11 @@
 import 'dart:math' as math;
+import 'dart:ui' show clampDouble, lerpDouble;
 
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
-import 'package:prism_ui/shapes/shapes.dart' show MaterialShapes;
+import 'package:prism_ui/shapes/shapes.dart'
+    show MaterialShapes, Morph, MorphToPathExtension;
 
 import 'card.dart';
 import 'current_outbound_toggle.dart';
@@ -66,10 +68,18 @@ class CookieBackdrop extends StatelessWidget {
   }
 }
 
-const _glowSpan = Duration(milliseconds: 220);
-const _glowClose = Duration(milliseconds: 180);
+const _glowSpan = Duration(milliseconds: 700);
+const _glowTint = Duration(milliseconds: 450);
+const _glowClose = Duration(milliseconds: 420);
+const _glowCurve = Cubic(0.2, 0.9, 0.3, 1);
+
 const _restRing = 8.0;
 
+const _degree = math.pi / 180;
+
+final _glowMorph = Morph(MaterialShapes.circle, MaterialShapes.cookie6Sided);
+
+/// The bloom style's light: a disc that turns into a six-lobed cookie on start.
 class GlowBackdrop extends StatefulWidget {
   const GlowBackdrop({
     super.key,
@@ -124,7 +134,8 @@ class _GlowBackdropState extends State<GlowBackdrop>
       child: CustomPaint(
         painter: _GlowPainter(
           time: _controller,
-          color: colorScheme.marker,
+          color: colorScheme.primary,
+          strength: colorScheme.brightness == Brightness.dark ? 1.4 : 1,
           centerFromEnd: widget.centerFromEnd,
           rest:
               widget.buttonSize * BloomStartToggle.closedShare + 2 * _restRing,
@@ -139,54 +150,68 @@ class _GlowPainter extends CustomPainter {
   _GlowPainter({
     required this.time,
     required this.color,
+    required this.strength,
     required this.centerFromEnd,
     required this.rest,
     required this.textDirection,
   }) : super(repaint: time);
 
+  static const _openExtent = 1.4;
+  static const _openShift = -0.064;
+  static const _restTurn = -88 * _degree;
+  static const _openTurn = -28 * _degree;
+  static const _restCenter = 0.2;
+  static const _restEdge = 0.1;
+  static const _openCenter = 0.16;
+  static const _openEdge = 0.03;
+
   final Animation<double> time;
   final Color color;
+  final double strength;
   final double centerFromEnd;
   final double rest;
   final TextDirection textDirection;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final t = Curves.easeOutCubic.transform(time.value);
-    final rtl = textDirection == TextDirection.rtl;
-    final radius = rest / 2 + 6 * t;
-    final center = Offset(
-      rtl ? centerFromEnd : size.width - centerFromEnd,
-      size.height / 2,
+    final tint = clampDouble(
+      time.value * _glowSpan.inMicroseconds / _glowTint.inMicroseconds,
+      0,
+      1,
     );
-    final paint = Paint()..color = color.withValues(alpha: 0.105);
-    canvas.drawCircle(center, radius, paint);
-    if (t == 0) return;
+    final open = _glowCurve.transform(time.value);
+    final rtl = textDirection == TextDirection.rtl;
+    final paint = Paint()
+      ..shader = RadialGradient(
+        radius: 0.5,
+        colors: [
+          color.withValues(
+            alpha: strength * lerpDouble(_restCenter, _openCenter, tint)!,
+          ),
+          color.withValues(
+            alpha: strength * lerpDouble(_restEdge, _openEdge, tint)!,
+          ),
+        ],
+      ).createShader(const Rect.fromLTWH(0, 0, 1, 1));
     canvas
       ..save()
-      ..translate(center.dx, center.dy)
-      ..scale(rtl ? -1 : 1, 1);
-    paint
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    for (var i = 0; i < 7; i++) {
-      final r = radius + (i + 1) * (3 + 5 * t);
-      paint.color = color.withValues(alpha: (0.28 - i * 0.034) * t);
-      canvas.drawCircle(Offset.zero, r, paint);
-    }
-    final orbit = radius + (3 + 5 * t) * 3;
-    final angle = -1.55 + t * 0.58;
-    paint
-      ..style = PaintingStyle.fill
-      ..color = color.withValues(alpha: t);
-    canvas
-      ..drawCircle(Offset.fromDirection(angle, orbit), 3.5, paint)
+      ..translate(
+        rtl ? centerFromEnd : size.width - centerFromEnd,
+        size.height / 2,
+      )
+      ..scale(rtl ? -1 : 1, 1)
+      ..translate(_openShift * size.height * open, 0)
+      ..rotate(lerpDouble(_restTurn, _openTurn, open)!)
+      ..scale(lerpDouble(rest, _openExtent * size.height, open)!)
+      ..translate(-0.5, -0.5)
+      ..drawPath(_glowMorph.toPath(progress: open), paint)
       ..restore();
   }
 
   @override
   bool shouldRepaint(_GlowPainter oldDelegate) =>
       oldDelegate.color != color ||
+      oldDelegate.strength != strength ||
       oldDelegate.centerFromEnd != centerFromEnd ||
       oldDelegate.rest != rest ||
       oldDelegate.textDirection != textDirection;

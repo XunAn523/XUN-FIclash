@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 /// The fonts FlClash bundles, declared in its `pubspec.yaml`.
 enum FontFamily {
-  geist('Geist'),
   twEmoji('Twemoji'),
   jetBrainsMono('JetBrainsMono');
 

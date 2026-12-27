@@ -401,12 +401,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dark => '다크';
 
   @override
-  String get switchToLightMode => '라이트 모드로 전환';
-
-  @override
-  String get switchToDarkMode => '다크 모드로 전환';
-
-  @override
   String get importFromLink => '링크에서 가져오기';
 
   @override

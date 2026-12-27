@@ -24,13 +24,13 @@ enum TrafficDirection {
 
   Glyph get glyph => this == upload ? AppGlyphs.arrowUp : AppGlyphs.arrowDown;
 
-  Color colorOf(BuildContext context) {
-    if (this == upload) return DashboardColors.of(context).series2;
-    final scheme = context.colorScheme;
-    return scheme.brightness == Brightness.dark
-        ? scheme.onSurface
-        : scheme.primary;
-  }
+  Color colorOf(BuildContext context) => this == upload
+      ? DashboardColors.of(context).series2
+      : context.colorScheme.primary;
+
+  Color glyphColorOf(BuildContext context) => this == upload
+      ? context.colorScheme.onSurfaceVariant
+      : context.colorScheme.primary;
 
   String labelOf(BuildContext context) => this == upload
       ? context.appLocalizations.upload
@@ -54,25 +54,21 @@ class _Figure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: AlignmentDirectional.centerStart,
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: show.value,
-              style: DashboardText.figure(context, style),
-            ),
-            TextSpan(
-              text: ' $unit',
-              style: DashboardText.unit(context, unitStyle),
-            ),
-          ],
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.clip,
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: show.value,
+            style: DashboardText.figure(context, style),
+          ),
+          TextSpan(
+            text: ' $unit',
+            style: DashboardText.unit(context, unitStyle),
+          ),
+        ],
       ),
+      maxLines: 1,
+      overflow: TextOverflow.clip,
     );
   }
 }
@@ -148,7 +144,7 @@ class SpeedCard extends ConsumerWidget {
                       GlyphIcon(
                         direction.glyph,
                         size: 18,
-                        color: direction.colorOf(context),
+                        color: direction.glyphColorOf(context),
                       ),
                       Text(
                         direction.labelOf(context),
@@ -231,7 +227,8 @@ class NetworkSpeedCard extends ConsumerWidget {
   }
 }
 
-/// Reserve a separate plot below the labels, including at larger text scales.
+/// Keeps one shape at every width, growing only when the text needs more. The
+/// chart fills the tile under the title row, behind the figure and the total.
 class _SpeedTile extends StatelessWidget {
   const _SpeedTile({
     required this.direction,
@@ -246,15 +243,17 @@ class _SpeedTile extends StatelessWidget {
   final FixedList<Traffic> traffics;
 
   static const _aspectRatio = 1.45;
-  static const _plotHeight = 26.0;
-  static const _padding = EdgeInsets.fromLTRB(16, 12, 16, _plotHeight + 2);
+  static const _padding = EdgeInsets.fromLTRB(16, 14, 16, 12);
   static const _titleGap = 4.0;
   static const _bleed = 2.0;
 
   @override
   Widget build(BuildContext context) {
-    final color = direction.colorOf(context);
+    final color = direction.glyphColorOf(context);
     final show = speed.traffic;
+    final scale = DashboardDensityScope.scaleOf(context);
+    final chartTop =
+        _padding.top + _titleGap + AppTextStyle.footnote.leading * scale;
     return LayoutBuilder(
       builder: (context, constraints) {
         return Container(
@@ -271,7 +270,7 @@ class _SpeedTile extends StatelessWidget {
               Positioned(
                 left: -_bleed,
                 right: -_bleed,
-                height: _plotHeight + _bleed,
+                top: chartTop,
                 bottom: -_bleed,
                 child: _SpeedChart(context, direction, traffics),
               ),

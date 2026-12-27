@@ -8,12 +8,11 @@ void main() {
   test('a Developer build names itself in the window title', () {
     for (final locale in const [Locale('en'), Locale('zh')]) {
       loadAppLocalizations(locale);
-      expect(appTitle(developerBuild: true), '$appDisplayName Developer');
+      expect(appTitle(developerBuild: true), '$appName Developer');
     }
   });
 
-  test('the visible name is independent of the protocol name', () {
-    expect(appTitle(developerBuild: false), 'FlClash XUN');
-    expect(appName, 'FlClash');
+  test('any other build keeps the plain app name', () {
+    expect(appTitle(developerBuild: false), appName);
   });
 }

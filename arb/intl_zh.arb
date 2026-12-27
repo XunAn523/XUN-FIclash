@@ -127,8 +127,6 @@
   "auto": "自动",
   "light": "浅色",
   "dark": "深色",
-  "switchToLightMode": "切换到浅色模式",
-  "switchToDarkMode": "切换到深色模式",
   "importFromLink": "从链接导入",
   "sendFromPhone": "从手机发送",
   "sendFromPhoneTip": "用手机相机扫描二维码，在打开的页面里粘贴链接。两台设备需要连在同一个网络。",

@@ -6,7 +6,6 @@ import 'dart:math';
 import 'package:collection/collection.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/ui/xun_theme.dart' show XunTheme;
 import 'package:flutter/widgets.dart';
 
 import 'layout.dart';
@@ -15,7 +14,6 @@ import 'system.dart';
 /// Subscription servers match it in the User-Agent and the Helper accepts a
 /// Core socket only under a directory of this name.
 const appName = 'FlClash';
-const appDisplayName = 'FlClash XUN';
 
 /// The status card's glow while su is granted stays off until the card shows
 /// something that needs root again.
@@ -191,7 +189,7 @@ const proxiesListStoreKey = PageStorageKey<String>('proxies_list');
 const toolsStoreKey = PageStorageKey<String>('tools');
 const profilesStoreKey = PageStorageKey<String>('profiles');
 
-const defaultPrimaryColor = XunTheme.chestnutValue;
+const defaultPrimaryColor = 0xFFF44847;
 
 const maxLogsLength = 1024;
 const maxRequestsLength = 2000;
@@ -201,6 +199,9 @@ const pausedMaxDnsQueriesLength = maxDnsQueriesLength * 2;
 
 const trafficSampleLength = 30;
 
+// The app's own red, then iOS 27's system colors but the deeper blue of
+// earlier iOS, in the order of the macOS accent colors, without the system red
+// that looks the same as the app's.
 const defaultPrimaryColors = [
   defaultPrimaryColor,
   0xFF007AFF,

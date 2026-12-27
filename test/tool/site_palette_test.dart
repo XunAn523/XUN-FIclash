@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:fl_clash/common/constant.dart';
-import 'package:fl_clash/ui/xun_theme.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prism_ui/color.dart';
@@ -18,7 +17,7 @@ final _accents = RegExp(r"'(\w+)'")
     .toList();
 
 const _header =
-    "/* The app's XunTheme.scheme of each theme color and style, written by\n"
+    "/* The app's seededColorScheme of each theme color and style, written by\n"
     '   flutter test --update-goldens test/tool/site_palette_test.dart */\n';
 
 const _supported = '(color: light-dark(#000, #fff))';
@@ -31,7 +30,7 @@ String _hex(Color color) =>
     '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
 ColorScheme _scheme(int index, ColorStyle style, Brightness brightness) =>
-    XunTheme.scheme(
+    seededColorScheme(
       seedColor: Color(defaultPrimaryColors[index]),
       brightness: brightness,
       style: style,

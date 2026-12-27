@@ -1193,10 +1193,6 @@ abstract final class AppGlyphs {
     GlyphLink(Offset(4.8, 18), Offset(19.2, 18), 2.3),
   ]);
 
-  static const moon = Glyph([
-    GlyphPath('M9.6 3.3A9 9 0 1 0 20.7 14.4A8.5 8.5 0 0 1 9.6 3.3Z'),
-  ]);
-
   static const sun = Glyph([
     GlyphCircle(12, 12, 4),
     GlyphPolyline([

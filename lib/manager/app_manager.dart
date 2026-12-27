@@ -7,7 +7,6 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/widgets/icon.dart';
 import 'package:flutter/foundation.dart';
@@ -139,13 +138,26 @@ class AppEnvManager extends ConsumerWidget {
 
   const AppEnvManager({super.key, required this.child});
 
+  String? _bannerMessage({required bool developerBuild}) {
+    if (developerBuild) {
+      return 'DEVELOPER';
+    }
+    if (!globalState.isPre) {
+      return null;
+    }
+    return kDebugMode ? 'DEBUG' : globalState.appEnv.toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(isDeveloperBuildProvider) || !globalState.isPre) {
+    final message = _bannerMessage(
+      developerBuild: ref.watch(isDeveloperBuildProvider),
+    );
+    if (message == null) {
       return child;
     }
     return Banner(
-      message: kDebugMode ? 'DEBUG' : globalState.appEnv.toUpperCase(),
+      message: message,
       location: BannerLocation.topEnd,
       child: child,
     );
@@ -172,24 +184,13 @@ class _Sidebar extends ConsumerWidget {
       appSettingProvider.select((state) => state.sidebarExpanded),
     );
     final version = ref.watch(versionProvider);
-    final expanded = canExpand && sidebarExpanded;
-    final controls = windowControlsOverSidebar(
-      isMacOS: system.isMacOS,
-      version: version,
-    );
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final dark = scheme.brightness == Brightness.dark;
-    final navigation = NavigationSidebar(
+    return NavigationSidebar(
       destinations: [
         for (final item in items)
           SidebarDestination(glyph: item.glyph, label: item.label.label),
       ],
       selectedIndex: currentIndex,
-      selectedForegroundColor: dark ? scheme.primary : null,
-      selectedBackgroundColor: dark ? XunTheme.sidebarSelection : null,
-      footer: _SidebarThemeButton(accent: scheme.primary),
-      expanded: expanded,
+      expanded: canExpand && sidebarExpanded,
       onSelected: onSelected,
       onToggle: canExpand
           ? () {
@@ -201,73 +202,10 @@ class _Sidebar extends ConsumerWidget {
                   );
             }
           : null,
-      windowControls: controls,
-    );
-    final scale = MediaQuery.textScalerOf(context);
-    final size = AppTextStyle.subheadline.size;
-    return Theme(
-      data: theme.copyWith(
-        colorScheme: scheme.copyWith(
-          primary: dark ? scheme.primary : scheme.marker,
-          surfaceContainerHighest: dark
-              ? scheme.surfaceContainerHighest
-              : scheme.surfaceContainerLow,
-        ),
+      windowControls: windowControlsOverSidebar(
+        isMacOS: system.isMacOS,
+        version: version,
       ),
-      child: Stack(
-        children: [
-          navigation,
-          if (expanded)
-            PositionedDirectional(
-              top: controls.height + MediaQuery.paddingOf(context).top + 4,
-              start: 56,
-              width: 144,
-              height: 40 + scale.scale(size) - size,
-              child: IgnorePointer(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    appDisplayName,
-                    style: AppTextStyle.headline.of(context, emphasized: true),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SidebarThemeButton extends ConsumerWidget {
-  const _SidebarThemeButton({required this.accent});
-
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final dark = ref.watch(currentBrightnessProvider) == Brightness.dark;
-    final labels = context.appLocalizations;
-    final button = IconButton(
-      tooltip: dark ? labels.switchToLightMode : labels.switchToDarkMode,
-      icon: GlyphIcon(dark ? AppGlyphs.sun : AppGlyphs.moon, fill: 1),
-      iconSize: 22,
-      style: ButtonStyle.from(
-        shape: AppShape.circle,
-        foregroundColor: accent,
-        backgroundColor: accent.withValues(alpha: dark ? 0.16 : 0.11),
-      ),
-      onPressed: () {
-        final mode = dark ? ThemeMode.light : ThemeMode.dark;
-        ref
-            .read(themeSettingProvider.notifier)
-            .update((state) => state.copyWith(themeMode: mode));
-      },
-    );
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: SizedBox(width: 64, height: 56, child: Center(child: button)),
     );
   }
 }
@@ -332,7 +270,7 @@ class AppSidebarContainer extends ConsumerWidget {
     final currentIndex = navigationState.currentIndex;
     final backdropOpacity = ref.watch(windowBlurProvider);
     final page = SurfaceLevel.page.colorOf(context.colorScheme);
-    final chrome = context.colorScheme.surfaceContainerLow;
+    final chrome = context.colorScheme.chromeSurface;
     void onSelected(int index) {
       _handleToPage(ref, navigationItems[index].label);
     }
