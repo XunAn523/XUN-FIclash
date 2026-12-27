@@ -264,6 +264,17 @@ hooks:
   });
 
   group('Inno Setup script', () {
+    test('the Windows x64 installer targets x64 Windows', () {
+      final context = _context(ReleaseOs.windows);
+      final variables = innoVariables(
+        context,
+        context.makeConfig('exe'),
+        sourceDir: 'stage',
+        outputBaseName: 'out',
+      );
+      expect(variables['ARCH'], 'x64os');
+    });
+
     test('fills placeholders and leaves Inno constants alone', () {
       expect(
         renderInnoScript(

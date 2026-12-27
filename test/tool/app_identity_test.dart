@@ -14,11 +14,7 @@ void main() {
     expect(appName, 'FlClash');
     expect(appDisplayName, 'FlClash XUN');
     final installer = _yaml('windows/packaging/exe/make_config.yaml');
-    expect(
-      installer['display_name'],
-      appName,
-      reason: 'the installer repoints the autostart Run value by this name',
-    );
+    expect(installer['display_name'], appDisplayName);
   });
 
   test('macOS names and labels the bundle as the package', () {
@@ -46,7 +42,7 @@ void main() {
   });
 
   test('Windows names the installer, folders and data directory', () {
-    const productDirectory = 'clash';
+    const productDirectory = 'FlClash_XUN';
     const binary = appName;
     expect(
       _read('windows/CMakeLists.txt'),
@@ -64,17 +60,30 @@ void main() {
 
     final installer = _yaml('windows/packaging/exe/make_config.yaml');
     expect(installer['app_name'], appName);
-    expect(installer['display_name'], appName);
+    expect(installer['display_name'], appDisplayName);
     expect(installer['executable_name'], '$binary.exe');
-    expect(installer['app_id'], '728B3532-C74B-4870-9068-BE70FE12A3E6');
-    expect(installer['install_dir_name'], isNull);
+    expect(installer['app_id'], 'B2077C58-880B-483B-8E43-D9DB41AB5298');
     expect(
-      _read('windows/packaging/exe/inno_setup.iss'),
+      installer['install_dir_name'],
+      r'{localappdata}\Programs\FlClash XUN',
+    );
+    final script = _read('windows/packaging/exe/inno_setup.iss');
+    expect(
+      script,
       contains(
         r'{userappdata}\com.follow\'
         '$productDirectory',
       ),
     );
+    expect(
+      script,
+      contains(
+        r'{localappdata}\com.follow\'
+        '$productDirectory',
+      ),
+    );
+    expect(script, isNot(contains(r'\com.follow\clash')));
+    expect(script, contains('FlClash-Developer.exe,data\\app-developer.so'));
   });
 
   test('Linux installs under the app binary and package names', () {
