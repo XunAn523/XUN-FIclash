@@ -12,6 +12,11 @@ void main() {
     globalState.appEnv = 'stable';
   });
 
+  void usePreviewChannel() {
+    globalState.appEnv = 'pre';
+    addTearDown(() => globalState.appEnv = 'stable');
+  }
+
   Future<void> pump(WidgetTester tester, {required bool developerBuild}) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -31,11 +36,27 @@ void main() {
     expect(find.byType(Banner), findsNothing);
   });
 
-  testWidgets('a Developer build is bannered on any channel', (tester) async {
+  testWidgets('a Developer build leaves the top corner clear', (tester) async {
     await pump(tester, developerBuild: true);
 
-    final banner = tester.widget<Banner>(find.byType(Banner));
-    expect(banner.message, 'DEVELOPER');
     expect(find.byKey(const Key('child')), findsOneWidget);
+    expect(find.byType(Banner), findsNothing);
+  });
+
+  testWidgets('a Developer build also hides the channel banner', (
+    tester,
+  ) async {
+    usePreviewChannel();
+    await pump(tester, developerBuild: true);
+
+    expect(find.byKey(const Key('child')), findsOneWidget);
+    expect(find.byType(Banner), findsNothing);
+  });
+
+  testWidgets('a regular preview build keeps its banner', (tester) async {
+    usePreviewChannel();
+    await pump(tester, developerBuild: false);
+
+    expect(tester.widget<Banner>(find.byType(Banner)).message, 'DEBUG');
   });
 }

@@ -7,6 +7,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/widgets/icon.dart';
 import 'package:flutter/foundation.dart';
@@ -138,26 +139,13 @@ class AppEnvManager extends ConsumerWidget {
 
   const AppEnvManager({super.key, required this.child});
 
-  String? _bannerMessage({required bool developerBuild}) {
-    if (developerBuild) {
-      return 'DEVELOPER';
-    }
-    if (!globalState.isPre) {
-      return null;
-    }
-    return kDebugMode ? 'DEBUG' : globalState.appEnv.toUpperCase();
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final message = _bannerMessage(
-      developerBuild: ref.watch(isDeveloperBuildProvider),
-    );
-    if (message == null) {
+    if (ref.watch(isDeveloperBuildProvider) || !globalState.isPre) {
       return child;
     }
     return Banner(
-      message: message,
+      message: kDebugMode ? 'DEBUG' : globalState.appEnv.toUpperCase(),
       location: BannerLocation.topEnd,
       child: child,
     );
@@ -200,6 +188,7 @@ class _Sidebar extends ConsumerWidget {
       selectedIndex: currentIndex,
       selectedForegroundColor: dark ? scheme.primary : null,
       selectedBackgroundColor: dark ? XunTheme.sidebarSelection : null,
+      footer: _SidebarThemeButton(accent: scheme.primary),
       expanded: expanded,
       onSelected: onSelected,
       onToggle: canExpand
@@ -247,6 +236,38 @@ class _Sidebar extends ConsumerWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+class _SidebarThemeButton extends ConsumerWidget {
+  const _SidebarThemeButton({required this.accent});
+
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dark = ref.watch(currentBrightnessProvider) == Brightness.dark;
+    final labels = context.appLocalizations;
+    final button = IconButton(
+      tooltip: dark ? labels.switchToLightMode : labels.switchToDarkMode,
+      icon: GlyphIcon(dark ? AppGlyphs.sun : AppGlyphs.moon, fill: 1),
+      iconSize: 22,
+      style: ButtonStyle.from(
+        shape: AppShape.circle,
+        foregroundColor: accent,
+        backgroundColor: accent.withValues(alpha: dark ? 0.16 : 0.11),
+      ),
+      onPressed: () {
+        final mode = dark ? ThemeMode.light : ThemeMode.dark;
+        ref
+            .read(themeSettingProvider.notifier)
+            .update((state) => state.copyWith(themeMode: mode));
+      },
+    );
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: SizedBox(width: 64, height: 56, child: Center(child: button)),
     );
   }
 }

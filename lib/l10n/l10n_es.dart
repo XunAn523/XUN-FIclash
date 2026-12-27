@@ -408,6 +408,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dark => 'Oscuro';
 
   @override
+  String get switchToLightMode => 'Cambiar al modo claro';
+
+  @override
+  String get switchToDarkMode => 'Cambiar al modo oscuro';
+
+  @override
   String get importFromLink => 'Importar desde enlace';
 
   @override
